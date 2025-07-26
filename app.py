@@ -526,8 +526,16 @@ def upload_file() :
         file.save(filepath)
     
     ret = func1(filepath)
-    image_type, answer, arr_info, ret_image = func1(filepath)
-
+    if ret :
+        image_type, answer, arr_info, ret_image = func1(filepath)
+    else :
+        return {
+            'image_type' : None, 
+            'answer' : None,
+            'arr_info' : None,
+            'ret_image_url' : None
+        }
+    
     name, _ = os.path.splitext(filename)
     new_filename = f'{name}_gen.png'
     filepath = os.path.join(app.config['GENERATED_FOLDER'], new_filename)
@@ -535,14 +543,17 @@ def upload_file() :
     timestamp = int(time.time())
     ret_image_url = url_for('static', filename=f'generated/{new_filename}') + f'?v={timestamp}'
     
+    result = {
+        'image_type' : image_type,
+        'answer' : answer,
+        'arr_info' : arr_info,
+        'ret_image_url' : ret_image_url
+    }
+    
+    del ret_image, image_type, answer, arr_info
     gc.collect()
     
-    return jsonify({
-        'image_type': image_type,
-        'answer': answer,
-        'arr_info': arr_info,
-        'ret_image_url': ret_image_url
-    })
+    return result
 
 @app.route('/uploads/<filename>')
 def uploaded_file(filename) :
