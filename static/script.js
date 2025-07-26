@@ -129,14 +129,17 @@ function setupInput(){
 
                 const resultTemplate = "คำตอบ คือ {{answer}} รูป<br><br>";
                 const explanationTemplateTri = `เมื่อเลือกเส้นแนวนอนเส้นที่ {{i}} และเลือกเส้นด้านประกอบมุมยอด 2 เส้น จากทั้งหมด {{x}} เส้น สร้างได้ \\( \\Large \\binom{{x}}{2} \\) = {{y}}  รูป<br><br>`;
-                const explanationTemplateRec = `เมื่อเลือกเส้นแนวนอนเส้นที่ {{i}} สร้างได้ <br> {{subtemplate}} = {{sum}} รูป`;
-                const explanationTemplateRec2 = `\\( \\Large \\binom{{x}}{2} \\) `;
+                const explanationTemplateRec = `เลือกเส้นแนวนอน 2 เส้น จากทังหมด {{nh}} เส้น<br><br>และเลือกเส้นแนวตั้ง 2 เส้น จากทั้งหมด {{nv}} เส้น<br><br>
+                สร้างได้ \\( \\Large \\binom{{nh}}{2} \\) x \\( \\Large \\binom{{nv}}{2} \\)<br><br>= {{y1}} x {{y2}}<br><br>= {{z}}`;
+                // const explanationTemplateRec2 = `\\( \\Large \\binom{{x}}{2} \\) `;
                 function renderTemplate(template, values){
                     return template.replace(/{{(.*?)}}/g, (match, key) => values[key.trim()] ?? '');
                 }
 
                 let resultHTML = '';
                 let explanationHTML = '';
+
+                if(!data.nh) alert('d');
 
                 resultHTML += renderTemplate(resultTemplate, {answer: data.answer});
 
@@ -149,6 +152,7 @@ function setupInput(){
                     })
                 }
                 else if(data.image_type === 'rectangle'){
+                    /*
                     explanationHTML += 'พิจารณาเส้นแนวนอนจากเส้นล่างสุดขึ้นไปยังเส้นบนสุด<br><br>'
                     
                     for(let i=0; i<data.arr_info.length; i++){
@@ -165,6 +169,12 @@ function setupInput(){
                         if(i != 0) explanationHTML += ' (ไม่นับรูปซ้ำ)<br><br>';
                         else explanationHTML += '<br><br>'
                     }
+                    */
+                    nh = data.nh;
+                    nv = data.nv;
+                    const y1 = nh * (nh - 1) / 2;
+                    const y2 = nv * (nv - 1) / 2;
+                    explanationHTML += renderTemplate(explanationTemplateRec, { nh, nv, y1, y2, z: y1 * y2  });
                 }
 
                 textResult.innerHTML = resultHTML;
