@@ -317,7 +317,7 @@ def funcTriangles(image, threshold, approx) :
         # บวกเพิ่มในคำตอบรวม
         all_triangles += ((number_of_dividing + 1) * (number_of_dividing + 2)) / 2
     
-    return 'triangle', all_triangles, base_info, ret_image
+    return 'triangle', all_triangles, base_info, ret_image, len(horizontal_lines), len(dividing_lines)
 
 def funcRectangles(image, threshold, approx) :
     vertices = [tuple(point[0]) for point in approx]
@@ -424,7 +424,7 @@ def funcRectangles(image, threshold, approx) :
             t = min(base_info[i], base_info[j])
             all_rectangles += t * (t-1) / 2
       
-    return 'rectangle', all_rectangles, base_info, ret_image
+    return 'rectangle', all_rectangles, base_info, ret_image, len(horizontal_lines), len(vertical_lines)
  
 def func1(file_path) :
     try:
@@ -490,15 +490,15 @@ def func1(file_path) :
         ret_image = None
 
         if len(approx) == 3 :
-            image_type, answer, arr_info, ret_image = funcTriangles(image, threshold, approx)
+            image_type, answer, arr_info, ret_image, nh, nv = funcTriangles(image, threshold, approx)
         elif len(approx) == 4 :
-            image_type, answer, arr_info, ret_image = funcRectangles(image, threshold, approx)
+            image_type, answer, arr_info, ret_image, nh, nv = funcRectangles(image, threshold, approx)
         else :
             return None
     except :
         return None
     
-    return image_type, answer, arr_info, ret_image
+    return image_type, answer, arr_info, ret_image, nh, nv
 
 def clean() :
     if os.path.exists(UPLOAD_FOLDER) :
@@ -527,14 +527,17 @@ def upload_file() :
     
     ret = func1(filepath)
     if ret :
-        image_type, answer, arr_info, ret_image = func1(filepath)
+        image_type, answer, arr_info, ret_image, nh, nv = func1(filepath)
     else :
         return {
             'image_type' : None, 
             'answer' : None,
             'arr_info' : None,
-            'ret_image_url' : None
+            'ret_image_url' : None,
+            'nh' : None,
+            'nv' : None
         }
+    print(nh)
     
     name, _ = os.path.splitext(filename)
     new_filename = f'{name}_gen.png'
@@ -547,10 +550,12 @@ def upload_file() :
         'image_type' : image_type,
         'answer' : answer,
         'arr_info' : arr_info,
-        'ret_image_url' : ret_image_url
+        'ret_image_url' : ret_image_url,
+        'nh' : nh,
+        'nv' : nv
     }
     
-    del ret_image, image_type, answer, arr_info
+    del ret_image, image_type, answer, arr_info, nh, nv
     gc.collect()
     
     return result
