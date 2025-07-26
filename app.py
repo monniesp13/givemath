@@ -549,8 +549,7 @@ def upload_file() :
         'arr_info' : arr_info,
         'ret_image_url' : ret_image_url
     }
-    
-    del ret_image, image_type, answer, arr_info
+
     gc.collect()
     
     return result
